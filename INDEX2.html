@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Biblioteca - Unidad Académica</title>
+    <!-- Carga de Tailwind CSS para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos de Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Estilos personalizados para la estética del proyecto */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Fondo suave */
+        }
+        .app-header {
+            background-color: #d1e8ff; /* Azul claro de cabecera */
+            border-bottom: 4px solid #3b82f6; /* Línea azul fuerte */
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.7);
+        }
+        .tab-button {
+            transition: all 0.2s;
+        }
+        .tab-button.active {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .tab-button:not(.active):hover {
+            background-color: #e0f2fe;
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        /* Estilo para el área de Codificación inspirada en la imagen adjunta */
+        .codigo-card {
+            background-color: #fff;
+            border: 1px dashed #9ca3af; /* Borde punteado */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start justify-center p-4 sm:p-8">
+
+    <div id="app" class="w-full max-w-4xl rounded-xl overflow-hidden shadow-2xl bg-white">
+
+        <!-- CABECERA PRINCIPAL -->
+        <header class="app-header p-6 text-center rounded-t-xl">
+            <h1 class="text-3xl font-bold text-gray-800">BIBLIOTECA</h1>
+            <h2 class="text-xl font-semibold text-gray-600 mt-1">Unidad Académica "Gral. Don José de San Martín"</h2>
+        </header>
+
+        <!-- NAVEGACIÓN DE PESTAÑAS (TABS) -->
+        <nav class="flex justify-center p-4 bg-gray-50 border-b">
+            <button id="tab-libros" class="tab-button active px-6 py-2 mx-2 rounded-full font-medium text-sm sm:text-base" onclick="changeTab('libros')">Libros</button>
+            <button id="tab-usuarios" class="tab-button px-6 py-2 mx-2 rounded-full font-medium text-sm sm:text-base text-gray-700" onclick="changeTab('usuarios')">Usuarios</button>
+            <button id="tab-prestamos" class="tab-button px-6 py-2 mx-2 rounded-full font-medium text-sm sm:text-base text-gray-700" onclick="changeTab('prestamos')">Préstamos</button>
+        </nav>
+
+        <main class="p-4 sm:p-6 md:p-8">
+
+            <!-- VISTA DE LIBROS -->
+            <section id="view-libros" class="tab-content">
+                <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                    <input type="text" id="search-libros" placeholder="Buscar por Título, Autor, Código de Inventario..." class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                    <button class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center hover:bg-green-700 transition" onclick="showBookModal()">
+                        <span data-lucide="book-plus" class="w-5 h-5 mr-2"></span> Nuevo Libro
+                    </button>
+                </div>
+                
+                <!-- Tarjeta de Explicación de Codificación -->
+                <div class="codigo-card p-4 rounded-lg mb-6">
+                    <h3 class="font-bold text-lg text-gray-700 mb-2 border-b pb-1">Sistema de Clasificación y Codificación</h3>
+                    <p class="text-sm text-gray-600">Basado en: **82-31** (Clasificación/Tema), **GIR** (Primeras 3 letras Apellido Autor), **24946** (Nº Inventario Único).</p>
+                    <p class="text-xs mt-1 text-blue-600 italic">La aplicación genera el código de forma automática. </p>
+                </div>
+
+                <div id="libros-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Las tarjetas de libros se insertarán aquí -->
+                    <p class="text-center text-gray-500 md:col-span-2">Cargando datos de libros (simulación)...</p>
+                </div>
+                <div id="pagination-libros" class="flex justify-center mt-6"></div>
+            </section>
+
+            <!-- VISTA DE USUARIOS -->
+            <section id="view-usuarios" class="tab-content hidden">
+                <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                    <input type="text" id="search-usuarios" placeholder="Buscar por DNI, Nombre o Tipo de Usuario..." class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                    <button class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center hover:bg-green-700 transition" onclick="showUserModal()">
+                        <span data-lucide="user-plus" class="w-5 h-5 mr-2"></span> Nuevo Usuario
+                    </button>
+                </div>
+
+                <div id="usuarios-list" class="space-y-4">
+                    <!-- Las tarjetas de usuarios se insertarán aquí -->
+                    <p class="text-center text-gray-500">Cargando datos de usuarios (simulación)...</p>
+                </div>
+                <div id="pagination-usuarios" class="flex justify-center mt-6"></div>
+            </section>
+
+            <!-- VISTA DE PRÉSTAMOS -->
+            <section id="view-prestamos" class="tab-content hidden">
+                <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                    <input type="text" id="search-prestamos" placeholder="Buscar por Código de Libro o DNI de Usuario..." class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center hover:bg-blue-700 transition" onclick="showLoanModal()">
+                        <span data-lucide="outbox" class="w-5 h-5 mr-2"></span> Registrar Préstamo
+                    </button>
+                </div>
+
+                <div id="prestamos-list" class="space-y-4">
+                    <!-- Los registros de préstamos se insertarán aquí -->
+                    <p class="text-center text-gray-500">Cargando datos de préstamos (simulación)...</p>
+                </div>
+                <div id="pagination-prestamos" class="flex justify-center mt-6"></div>
+            </section>
+
+            <!-- CONTENEDOR DE MENSAJES (NO ALERT) -->
+            <div id="message-box" class="fixed bottom-4 right-4 z-50 p-4 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg shadow-lg hidden"></div>
+
+        </main>
+    </div>
+
+    <!-- MODAL DE AGREGAR LIBRO -->
+    <div id="book-modal" class="modal-overlay fixed inset-0 flex items-center justify-center p-4 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6 shadow-2xl transform transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">Registrar Nuevo Libro</h3>
+            <form id="book-form" onsubmit="handleBookSubmit(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label for="libro-titulo" class="block text-sm font-medium text-gray-700">Título</label>
+                        <input type="text" id="libro-titulo" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="libro-autor" class="block text-sm font-medium text-gray-700">Autor</label>
+                        <input type="text" id="libro-autor" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="flex-1">
+                            <label for="libro-clasif" class="block text-sm font-medium text-gray-700">Clasificación (Ej: 82-31)</label>
+                            <input type="text" id="libro-clasif" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="flex-1">
+                            <label for="libro-inventario" class="block text-sm font-medium text-gray-700">Nº Inventario Único</label>
+                            <input type="number" id="libro-inventario" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 italic">El código completo se generará automáticamente (Clasif-AUT-Inv).</p>
+
+                    <!-- Botón para abrir la ficha completa -->
+                    <div class="pt-2">
+                        <button type="button" class="w-full py-2 text-sm text-blue-600 font-medium hover:text-blue-800 underline" onclick="showBookDetailModal()">
+                            📄 Ficha del libro (edición, editorial, ciudad, año)
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="hideBookModal()">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Guardar Libro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE FICHA COMPLETA DEL LIBRO -->
+    <div id="book-detail-modal" class="modal-overlay fixed inset-0 flex items-center justify-center p-4 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6 shadow-2xl transform transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">Ficha Completa del Libro</h3>
+            <form id="book-detail-form">
+                <div class="space-y-4">
+                    <div>
+                        <label for="libro-edicion" class="block text-sm font-medium text-gray-700">Edición (Ej: 1, 2, 3...)</label>
+                        <input type="number" id="libro-edicion" min="1" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="libro-editorial" class="block text-sm font-medium text-gray-700">Editorial</label>
+                        <input type="text" id="libro-editorial" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="libro-ciudad" class="block text-sm font-medium text-gray-700">Ciudad de Publicación</label>
+                        <input type="text" id="libro-ciudad" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="libro-anio" class="block text-sm font-medium text-gray-700">Año de Publicación</label>
+                        <input type="number" id="libro-anio" min="1000" max="2030" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="hideBookDetailModal()">Cerrar</button>
+                    <button type="button" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" onclick="saveBookDetails()">Guardar Datos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE AGREGAR USUARIO -->
+    <div id="user-modal" class="modal-overlay fixed inset-0 flex items-center justify-center p-4 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6 shadow-2xl transform transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">Registrar Nuevo Usuario</h3>
+            <form id="user-form" onsubmit="handleUserSubmit(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label for="usuario-nombre" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                        <input type="text" id="usuario-nombre" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="usuario-dni" class="block text-sm font-medium text-gray-700">DNI (Identificador Único)</label>
+                        <input type="text" id="usuario-dni" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="usuario-tipo" class="block text-sm font-medium text-gray-700">Tipo de Usuario</label>
+                        <select id="usuario-tipo" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg appearance-none bg-white">
+                            <option value="" disabled selected>Seleccione el tipo</option>
+                            <option value="docente">Docente</option>
+                            <option value="alumno">Alumno</option>
+                            <option value="auxiliar">Auxiliar</option>
+                            <option value="bibliotecario">Bibliotecario</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="hideUserModal()">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Guardar Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE REGISTRAR PRÉSTAMO -->
+    <div id="loan-modal" class="modal-overlay fixed inset-0 flex items-center justify-center p-4 z-50 hidden" aria-modal="true" role="dialog">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6 shadow-2xl transform transition-all duration-300">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">Registrar Préstamo / Devolución</h3>
+            <form id="loan-form" onsubmit="handleLoanSubmit(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label for="loan-book-code" class="block text-sm font-medium text-gray-700">Código de Libro (Ej: 82-31-GIR-24946)</label>
+                        <input type="text" id="loan-book-code" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg" placeholder="Escanear o ingresar código">
+                    </div>
+                    <div>
+                        <label for="loan-user-dni" class="block text-sm font-medium text-gray-700">DNI del Usuario</label>
+                        <input type="text" id="loan-user-dni" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="loan-return-date" class="block text-sm font-medium text-gray-700">Fecha de Devolución Estimada</label>
+                        <input type="date" id="loan-return-date" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="hideLoanModal()">Cancelar</button>
+                    <button type="submit" id="loan-submit-btn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Confirmar Préstamo</button>
+                </div>
+            </form>
+            
+            <div id="return-section" class="mt-6 pt-6 border-t border-gray-200">
+                <h4 class="text-lg font-bold text-gray-700 mb-3">Devolución Rápida</h4>
+                <div class="flex gap-2">
+                    <input type="text" id="return-book-code" placeholder="Código de Libro a Devolver" class="flex-grow p-3 border border-gray-300 rounded-lg">
+                    <button class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition" onclick="handleReturnSubmit()">Devolver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicialización de Lucide Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadInitialData();
+        });
+
+        // --- SIMULACIÓN DE LA BASE DE DATOS (GOOGLE SHEETS API) ---
+        
+        // Estas serían las URLs de tu API de Google Sheets (usando Apps Script o un servicio como SheetDB/Airtable)
+        const BOOKS_API_URL = "https://script.google.com/macros/s/AKfycbwAaWpP_6G8TAkDXMUa9bvgiEHZijCMTrnB6rpr6WQRRLva5R5epjiM0OZ3Gsuermvvxg/exec?hoja=Libros";
+        const USERS_API_URL = "https://script.google.com/macros/s/AKfycbwAaWpP_6G8TAkDXMUa9bvgiEHZijCMTrnB6rpr6WQRRLva5R5epjiM0OZ3Gsuermvvxg/exec?hoja=Usuarios";
+        const LOANS_API_URL = "https://script.google.com/macros/s/AKfycbwAaWpP_6G8TAkDXMUa9bvgiEHZijCMTrnB6rpr6WQRRLva5R5epjiM0OZ3Gsuermvvxg/exec?hoja=Prestamos";
+
+        // Datos de simulación (Reemplazan la carga real de la API)
+        let booksData = [
+            { id: 1, titulo: "Cien Años de Soledad", autor: "García Márquez", clasif: "82-3", inv: "1001", code: "82-3-GAR-1001", estado: "Disponible" },
+            { id: 2, titulo: "Ética para Amador", autor: "Fernando Savater", clasif: "17.01", inv: "1002", code: "17-01-SAV-1002", estado: "Prestado", prestamoId: 101 },
+            { id: 3, titulo: "Manual de Bibliotecología", autor: "J. Albin", clasif: "02 (035)", inv: "1003", code: "02-035-ALB-1003", estado: "Disponible" },
+            { id: 4, titulo: "La Filosofía y el barro de la historia", autor: "José Pablo Feinmann", clasif: "1", inv: "1004", code: "1-FEI-1004", estado: "Disponible" },
+        ];
+        
+        let usersData = [
+            { id: 1, dni: "30123456", nombre: "Martín Pérez", tipo: "docente" },
+            { id: 2, dni: "40987654", nombre: "Ana Gómez", tipo: "alumno" },
+            { id: 3, dni: "25876543", nombre: "Carla Rossi", tipo: "auxiliar" },
+        ];
+
+        let loansData = [
+            { id: 101, code: "17-01-SAV-1002", titulo: "Ética para Amador", dni: "30123456", nombre: "Martín Pérez", fechaPrestamo: "2025-10-15", fechaDevolucion: "2025-10-29", estado: "Activo" }
+        ];
+
+        // Variable para almacenar temporalmente los datos extendidos del libro
+        let bookDetails = {};
+
+        // --- FUNCIONES CORE DE LA APLICACIÓN ---
+
+        /**
+         * Simula la carga de datos desde Google Sheets.
+         * En un entorno real, usarías 'fetch' aquí.
+         */
+        async function loadInitialData() {
+            try {
+                // Simulación de una pausa para mostrar el estado de "Cargando..."
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Renderizar los datos iniciales
+                renderBooks(booksData);
+                renderUsers(usersData);
+                renderLoans(loansData);
+
+            } catch (error) {
+                showMessage(`Error al cargar datos: ${error.message}`, 'bg-red-100 border-red-400 text-red-700');
+            }
+        }
+
+        /**
+         * Cambia entre las pestañas (Libros, Usuarios, Préstamos)
+         */
+        function changeTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-button').forEach(el => {
+                el.classList.remove('active', 'bg-blue-600', 'text-white');
+                el.classList.add('text-gray-700');
+            });
+
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('active', 'bg-blue-600', 'text-white');
+            activeTab.classList.remove('text-gray-700');
+
+            // Actualizar iconos de Lucide en la pestaña activa si es necesario
+            lucide.createIcons();
+        }
+
+        /**
+         * Muestra un mensaje temporal en la esquina inferior derecha (reemplazo de alert)
+         */
+        function showMessage(message, classes = 'bg-green-100 border-green-400 text-green-700') {
+            const box = document.getElementById('message-box');
+            box.textContent = message;
+            box.className = `fixed bottom-4 right-4 z-50 p-4 border rounded-lg shadow-lg ${classes}`;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 5000);
+        }
+
+        // --- MODALES (Ventanas Emergentes) ---
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            // Limpiar formulario al cerrar
+            document.getElementById(modalId).querySelector('form')?.reset();
+        }
+
+        function showBookModal() { showModal('book-modal'); }
+        function hideBookModal() { hideModal('book-modal'); }
+        function showUserModal() { showModal('user-modal'); }
+        function hideUserModal() { hideModal('user-modal'); }
+        function showLoanModal() { showModal('loan-modal'); }
+        function hideLoanModal() { hideModal('loan-modal'); }
+
+        // --- NUEVAS FUNCIONES PARA EL MODAL DE FICHA DEL LIBRO ---
+        function showBookDetailModal() {
+            hideBookModal();
+            document.getElementById('book-detail-modal').classList.remove('hidden');
+        }
+
+        function hideBookDetailModal() {
+            document.getElementById('book-detail-modal').classList.add('hidden');
+            showBookModal();
+        }
+
+        function saveBookDetails() {
+            const edicion = document.getElementById('libro-edicion').value || '';
+            const editorial = document.getElementById('libro-editorial').value || '';
+            const ciudad = document.getElementById('libro-ciudad').value || '';
+            const anio = document.getElementById('libro-anio').value || '';
+
+            bookDetails = { edicion, editorial, ciudad, anio };
+            showMessage('Datos de la ficha guardados temporalmente.', 'bg-blue-100 border-blue-400 text-blue-700');
+            hideBookDetailModal();
+        }
+
+        // --- LÓGICA DE GESTIÓN DE LIBROS ---
+
+        /**
+         * Genera el código del libro siguiendo el estándar de la biblioteca.
+         * Formato: CLASIFICACION-3_LETRAS_AUTOR-INVENTARIO
+         */
+        function generateBookCode(clasif, autor, inv) {
+            const authorInitials = autor.trim().split(' ').pop().substring(0, 3).toUpperCase();
+            return `${clasif.trim()}-${authorInitials}-${inv.trim()}`;
+        }
+
+        /**
+         * Maneja el envío del formulario de nuevo libro
+         */
+        async function handleBookSubmit(event) {
+            event.preventDefault();
+            
+            const titulo = document.getElementById('libro-titulo').value;
+            const autor = document.getElementById('libro-autor').value;
+            const clasif = document.getElementById('libro-clasif').value;
+            const inv = document.getElementById('libro-inventario').value;
+            const code = generateBookCode(clasif, autor, inv);
+
+            const newBook = {
+                id: Date.now(), // ID temporal
+                titulo,
+                autor,
+                clasif,
+                inv,
+                code,
+                estado: "Disponible",
+                ...bookDetails // ← incluye los datos de la ficha si existen
+            };
+
+            // Simulación de la llamada POST a la API de Google Sheets para añadir un libro
+            console.log("Simulando guardar nuevo libro:", newBook);
+
+            try {
+                booksData.push(newBook);
+                renderBooks(booksData);
+                showMessage(`Libro "${titulo}" guardado exitosamente. Código: ${code}`, 'bg-green-100 border-green-400 text-green-700');
+                hideBookModal();
+                bookDetails = {}; // limpiar después de guardar
+            } catch (error) {
+                showMessage(`Error al guardar el libro: ${error.message}`, 'bg-red-100 border-red-400 text-red-700');
+            }
+        }
+
+        /**
+         * Renderiza la lista de libros en la vista
+         */
+        function renderBooks(books) {
+            const list = document.getElementById('libros-list');
+            list.innerHTML = ''; // Limpiar lista
+            
+            if (books.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500 md:col-span-2">No se encontraron libros.</p>';
+                return;
+            }
+
+            books.forEach(book => {
+                const isLoaned = book.estado === 'Prestado';
+                const statusClass = isLoaned ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700';
+
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-5 rounded-xl border border-gray-200 shadow hover:shadow-md transition duration-300';
+                let extraInfo = '';
+                if (book.edicion || book.editorial || book.ciudad || book.anio) {
+                    extraInfo = `<p class="text-xs text-gray-500 mt-2"><strong>Ficha:</strong> ${book.edicion ? 'Ed.'+book.edicion : ''}${book.editorial ? ' · '+book.editorial : ''}${book.ciudad ? ' · '+book.ciudad : ''}${book.anio ? ' · '+book.anio : ''}</p>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="text-xl font-bold text-gray-800">${book.titulo}</h4>
+                        <span class="text-sm font-medium px-3 py-1 rounded-full ${statusClass}">${book.estado}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2"><span class="font-semibold">Autor:</span> ${book.autor}</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs text-gray-500 border-t pt-3">
+                        <p><strong>Clasificación:</strong> ${book.clasif}</p>
+                        <p><strong>Nº Inventario:</strong> ${book.inv}</p>
+                        <p class="col-span-2 text-sm font-mono text-blue-600 mt-1">
+                            <span class="font-bold">CÓDIGO:</span> ${book.code}
+                        </p>
+                    </div>
+                    ${isLoaned ? `<p class="mt-3 text-red-500 text-xs">Prestado al DNI: ${loansData.find(l => l.code === book.code)?.dni || 'N/A'}</p>` : ''}
+                    ${extraInfo}
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // --- LÓGICA DE GESTIÓN DE USUARIOS ---
+
+        async function handleUserSubmit(event) {
+            event.preventDefault();
+            
+            const nombre = document.getElementById('usuario-nombre').value;
+            const dni = document.getElementById('usuario-dni').value;
+            const tipo = document.getElementById('usuario-tipo').value;
+
+            const newUser = {
+                id: Date.now(),
+                dni,
+                nombre,
+                tipo
+            };
+
+            console.log("Simulando guardar nuevo usuario:", newUser);
+
+            try {
+                usersData.push(newUser);
+                renderUsers(usersData);
+                showMessage(`Usuario "${nombre}" (${tipo}) guardado exitosamente.`, 'bg-green-100 border-green-400 text-green-700');
+                hideUserModal();
+            } catch (error) {
+                showMessage(`Error al guardar el usuario: ${error.message}`, 'bg-red-100 border-red-400 text-red-700');
+            }
+        }
+
+        function renderUsers(users) {
+            const list = document.getElementById('usuarios-list');
+            list.innerHTML = '';
+
+            if (users.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500">No se encontraron usuarios.</p>';
+                return;
+            }
+
+            users.forEach(user => {
+                const typeClass = user.tipo === 'docente' ? 'bg-blue-100 text-blue-700' :
+                                  user.tipo === 'alumno' ? 'bg-yellow-100 text-yellow-700' :
+                                  'bg-purple-100 text-purple-700';
+
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-4 rounded-xl border border-gray-200 shadow flex items-center justify-between';
+                card.innerHTML = `
+                    <div class="flex items-center">
+                        <span data-lucide="user" class="w-6 h-6 mr-4 text-gray-500"></span>
+                        <div>
+                            <p class="text-lg font-semibold text-gray-800">${user.nombre}</p>
+                            <p class="text-sm text-gray-600">DNI: ${user.dni}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium px-3 py-1 rounded-full capitalize ${typeClass}">${user.tipo}</span>
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // --- LÓGICA DE GESTIÓN DE PRÉSTAMOS ---
+
+        async function handleLoanSubmit(event) {
+            event.preventDefault();
+
+            const code = document.getElementById('loan-book-code').value.toUpperCase().trim();
+            const dni = document.getElementById('loan-user-dni').value.trim();
+            const returnDate = document.getElementById('loan-return-date').value;
+            const today = new Date().toISOString().split('T')[0];
+
+            const book = booksData.find(b => b.code === code);
+            if (!book) {
+                return showMessage(`Error: Libro con código ${code} no encontrado.`, 'bg-red-100 border-red-400 text-red-700');
+            }
+            if (book.estado !== 'Disponible') {
+                return showMessage(`Error: El libro "${book.titulo}" ya está prestado.`, 'bg-red-100 border-red-400 text-red-700');
+            }
+
+            const user = usersData.find(u => u.dni === dni);
+            if (!user) {
+                return showMessage(`Error: Usuario con DNI ${dni} no encontrado. Por favor, regístrelo primero.`, 'bg-red-100 border-red-400 text-red-700');
+            }
+
+            const newLoan = {
+                id: Date.now(),
+                code: book.code,
+                titulo: book.titulo,
+                dni: user.dni,
+                nombre: user.nombre,
+                fechaPrestamo: today,
+                fechaDevolucion: returnDate,
+                estado: "Activo"
+            };
+
+            console.log("Simulando registrar préstamo:", newLoan);
+
+            try {
+                const bookIndex = booksData.findIndex(b => b.code === code);
+                if (bookIndex !== -1) {
+                    booksData[bookIndex].estado = 'Prestado';
+                    booksData[bookIndex].prestamoId = newLoan.id;
+                }
+
+                loansData.unshift(newLoan);
+                renderBooks(booksData);
+                renderLoans(loansData);
+
+                showMessage(`Préstamo de "${book.titulo}" a ${user.nombre} registrado. Devolución: ${returnDate}.`, 'bg-blue-100 border-blue-400 text-blue-700');
+                hideLoanModal();
+            } catch (error) {
+                showMessage(`Error al registrar el préstamo: ${error.message}`, 'bg-red-100 border-red-400 text-red-700');
+            }
+        }
+
+        async function handleReturnSubmit() {
+            const code = document.getElementById('return-book-code').value.toUpperCase().trim();
+            if (!code) {
+                return showMessage("Ingrese un Código de Libro para la devolución.", 'bg-yellow-100 border-yellow-400 text-yellow-700');
+            }
+
+            const loanIndex = loansData.findIndex(l => l.code === code && l.estado === 'Activo');
+            if (loanIndex === -1) {
+                return showMessage(`Error: No hay un préstamo activo para el código ${code}.`, 'bg-red-100 border-red-400 text-red-700');
+            }
+
+            const loan = loansData[loanIndex];
+            
+            console.log(`Simulando devolución del préstamo ID ${loan.id} para el libro ${code}`);
+
+            try {
+                loansData[loanIndex].estado = 'Devuelto';
+                loansData[loanIndex].fechaDevolucionReal = new Date().toISOString().split('T')[0];
+
+                const bookIndex = booksData.findIndex(b => b.code === code);
+                if (bookIndex !== -1) {
+                    booksData[bookIndex].estado = 'Disponible';
+                    delete booksData[bookIndex].prestamoId;
+                }
+
+                renderBooks(booksData);
+                renderLoans(loansData);
+
+                showMessage(`Devolución exitosa de "${loan.titulo}" por ${loan.nombre}.`, 'bg-green-100 border-green-400 text-green-700');
+                hideLoanModal();
+            } catch (error) {
+                showMessage(`Error al registrar la devolución: ${error.message}`, 'bg-red-100 border-red-400 text-red-700');
+            }
+        }
+
+        function renderLoans(loans) {
+            const list = document.getElementById('prestamos-list');
+            list.innerHTML = '';
+
+            if (loans.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500">No hay registros de préstamos.</p>';
+                return;
+            }
+
+            loans.forEach(loan => {
+                const isActive = loan.estado === 'Activo';
+                const statusClass = isActive ? 'bg-red-100 text-red-700 border-red-500' : 'bg-gray-100 text-gray-700 border-gray-300';
+                const icon = isActive ? 'outbox' : 'check-check';
+
+                const card = document.createElement('div');
+                card.className = `card bg-white p-4 rounded-xl border-l-4 ${statusClass} shadow-sm`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-lg font-semibold text-gray-800">${loan.titulo}</p>
+                            <p class="text-sm text-gray-600">Código: <span class="font-mono text-xs">${loan.code}</span></p>
+                        </div>
+                        <span data-lucide="${icon}" class="w-5 h-5 ${isActive ? 'text-red-500' : 'text-green-500'}"></span>
+                    </div>
+                    <div class="grid grid-cols-2 mt-3 text-sm border-t pt-3">
+                        <p><strong>Usuario:</strong> ${loan.nombre} (DNI: ${loan.dni})</p>
+                        <p class="text-right">
+                            <strong>Estado:</strong> <span class="font-bold capitalize ${isActive ? 'text-red-600' : 'text-green-600'}">${loan.estado}</span>
+                        </p>
+                        <p class="mt-1"><strong>Prestado:</strong> ${loan.fechaPrestamo}</p>
+                        <p class="mt-1 text-right"><strong>Dev. Estimada:</strong> ${loan.fechaDevolucion}</p>
+                        ${loan.fechaDevolucionReal ? `<p class="col-span-2 mt-1 text-xs text-green-600 text-center">Devuelto el ${loan.fechaDevolucionReal}</p>` : ''}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // --- MANEJO DE BÚSQUEDA (SIMPLE) ---
+
+        document.getElementById('search-libros').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = booksData.filter(book => 
+                book.titulo.toLowerCase().includes(query) ||
+                book.autor.toLowerCase().includes(query) ||
+                book.code.toLowerCase().includes(query)
+            );
+            renderBooks(filtered);
+        });
+
+        document.getElementById('search-usuarios').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = usersData.filter(user => 
+                user.nombre.toLowerCase().includes(query) ||
+                user.dni.includes(query) ||
+                user.tipo.toLowerCase().includes(query)
+            );
+            renderUsers(filtered);
+        });
+
+        document.getElementById('search-prestamos').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = loansData.filter(loan => 
+                loan.titulo.toLowerCase().includes(query) ||
+                loan.dni.includes(query) ||
+                loan.code.toLowerCase().includes(query)
+            );
+            renderLoans(filtered);
+        });
+
+        // Asegurar que la pestaña de Libros esté activa al inicio
+        changeTab('libros');
+
+    </script>
+</body>
+</html>
